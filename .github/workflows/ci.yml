@@ -2,9 +2,9 @@ name: Default CI
 
 on:
   push:
-    branches: ['master', 'dev']
+    branches: ['main', 'dev']
   pull_request:
-    branches: ['master', 'dev']
+    branches: ['main', 'dev']
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -94,7 +94,7 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      - name: Deploy
+      - name: Deploy on Server Docker
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/id_ed25519
