@@ -84,7 +84,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           push: true
-          tags: ghcr.io/khoidh24/my-app:latest
+          tags: ghcr.io/khoidh24/rakesite:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
