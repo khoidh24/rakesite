@@ -100,8 +100,22 @@ jobs:
           tags: |
             ghcr.io/khoidh24/rakesite:latest
             ghcr.io/khoidh24/rakesite:${{ github.sha }}
+          # Tat attestation: moi lan build se khong sinh them cac version
+          # "unknown/unknown" khong tag tren GHCR
+          provenance: false
+          sbom: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Don GHCR: chi giu 5 version moi nhat (de rollback), xoa phan con lai
+      # (gom ca version cu da mat tag va cac version untagged)
+      - name: Cleanup old GHCR versions
+        uses: actions/delete-package-versions@v5
+        continue-on-error: true
+        with:
+          package-name: rakesite
+          package-type: container
+          min-versions-to-keep: 5
 
       - name: Connect to Tailscale
         uses: tailscale/github-action@v3
@@ -119,6 +133,24 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keygen -y -f ~/.ssh/id_ed25519 > /dev/null
           ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
-            veinz@100.116.215.89 \
-            "cd /opt/stacks/app && docker compose pull web && docker compose up -d web && docker image prune -f"
+            veinz@100.116.215.89 'bash -s' <<'EOF'
+          set -euo pipefail
+          cd /opt/stacks/app
+          docker compose pull web
+          docker compose up -d web
+
+          # Image dang chay -> giu lai, cac image rakesite khac -> xoa
+          CURRENT=$(docker inspect --format '{{.Image}}' "$(docker compose ps -q web)")
+          echo "Image dang chay: $CURRENT"
+          docker images --no-trunc --format '{{.ID}}' ghcr.io/khoidh24/rakesite \
+            | sort -u | grep -v "$CURRENT" \
+            | xargs -r docker rmi || true
+
+          # Xoa image dangling (<none>) con sot lai
+          docker image prune -f
+
+          echo "--- Rakesite images con lai:"
+          docker images ghcr.io/khoidh24/rakesite
+          docker system df
+          EOF
 
