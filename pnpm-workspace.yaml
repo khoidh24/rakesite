@@ -1,8 +1,0 @@
-allowBuilds:
-  '@parcel/watcher': true
-  '@prisma/engines': true
-  '@swc/core': true
-  bcrypt: true
-  prisma: true
-  puppeteer: true
-  sharp: true
