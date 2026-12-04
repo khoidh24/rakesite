@@ -13,14 +13,12 @@ import {
 } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Workflow } from '@/prisma/generated/client'
-import { useQueryClient } from '@tanstack/react-query'
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { CheckCircle2, Loader2, Play, Shuffle, XCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { WorkflowRowActions } from './workflow-row-actions'
@@ -41,7 +39,6 @@ const LAST_RUN_STATUS_ICON: Record<string, React.ReactNode> = {
 
 function RunButton({ workflow }: { workflow: Workflow }) {
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
 
   async function handleRun() {
     setLoading(true)

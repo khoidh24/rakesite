@@ -2,7 +2,6 @@ import { AppNode } from '@/types/app-node'
 import { ExecutionEnvironment, TaskExecutorFn } from './types'
 import { WorkflowExecutionPhase } from '@/prisma/generated/client'
 import { LogLevel } from '@/prisma/generated/enums'
-import { Edge } from '@xyflow/react'
 
 interface MergeEntry {
   id: string

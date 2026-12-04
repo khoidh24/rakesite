@@ -40,7 +40,7 @@ export default function MergeJsonNode({ nodeId }: { nodeId: string }) {
   }
 
   function addEntry() {
-    const newId = Date.now().toString()
+    const newId = crypto.randomUUID()
     save([
       ...entries,
       { id: newId, key: '', label: '', required: false, inputId: `input_${newId}` },

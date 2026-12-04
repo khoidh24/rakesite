@@ -14,7 +14,7 @@ import { format } from 'date-fns'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { cn } from '@/lib/utils'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 dayjs.extend(relativeTime)
 
@@ -83,7 +83,7 @@ function PhaseRow({
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-sidebar-foreground truncate text-xs font-medium">
-          {t(phase.name as any)}
+          {t(phase.name as Parameters<typeof t>[0])}
         </span>
         {phase.startedAt && (
           <span className="text-sidebar-foreground/40 text-[10px]">
@@ -170,7 +170,7 @@ function PhaseDetail({ phase }: { phase: PhaseWithLogs }) {
       <div className="border-border flex shrink-0 items-center gap-3 border-b px-4 py-3">
         {task && <task.icon size={16} />}
         <div className="flex flex-1 flex-col">
-          <span className="text-foreground text-sm font-semibold">{t(phase.name as any)}</span>
+          <span className="text-foreground text-sm font-semibold">{t(phase.name as Parameters<typeof t>[0])}</span>
           <span className="text-muted-foreground text-xs">Phase {phase.number}</span>
         </div>
         {status.icon}
@@ -286,24 +286,31 @@ export default function ExecutionViewer({
     return () => clearInterval(interval)
   }, [isRunning, execution.id])
 
-  // Fetch phase detail + poll if running
-  const fetchPhaseDetail = useCallback(
-    async (phaseId: string) => {
-      setLoadingDetail(true)
-      const res = await fetch(`/api/executions/${execution.id}/phases/${phaseId}`)
-      if (res.ok) setPhaseDetail(await res.json())
-      setLoadingDetail(false)
-    },
-    [execution.id]
-  )
+  function selectPhase(phaseId: string) {
+    if (phaseId === selectedPhaseId) return
+    setSelectedPhaseId(phaseId)
+    setLoadingDetail(true)
+  }
 
+  // Fetch phase detail + poll if running
   useEffect(() => {
     if (!selectedPhaseId) return
-    fetchPhaseDetail(selectedPhaseId)
-    if (!isRunning) return
-    const interval = setInterval(() => fetchPhaseDetail(selectedPhaseId), 800)
-    return () => clearInterval(interval)
-  }, [selectedPhaseId, isRunning, fetchPhaseDetail])
+    let cancelled = false
+    const load = () =>
+      fetch(`/api/executions/${execution.id}/phases/${selectedPhaseId}`)
+        .then((res) => (res.ok ? (res.json() as Promise<PhaseWithLogs>) : null))
+        .then((data) => {
+          if (cancelled) return
+          if (data) setPhaseDetail(data)
+          setLoadingDetail(false)
+        })
+    load()
+    const interval = isRunning ? setInterval(load, 800) : undefined
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
+  }, [selectedPhaseId, isRunning, execution.id])
 
   const duration =
     execution.startedAt && execution.completedAt
@@ -405,7 +412,7 @@ export default function ExecutionViewer({
                   key={phase.id}
                   phase={phase}
                   selected={selectedPhaseId === phase.id}
-                  onClick={() => setSelectedPhaseId(phase.id)}
+                  onClick={() => selectPhase(phase.id)}
                 />
               ))}
             </div>

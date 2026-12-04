@@ -61,7 +61,6 @@ function StringInput({
 export default function NodeInputs({ nodeId, taskType }: { nodeId: string; taskType: TaskType }) {
   const task = TaskRegistry[taskType]
   const { getEdges, getNode } = useReactFlow()
-  const t = useTranslations('WorkflowEditor.inputs')
 
   function isConnected(inputName: string) {
     return getEdges().some((e) => e.target === nodeId && e.targetHandle === inputName)

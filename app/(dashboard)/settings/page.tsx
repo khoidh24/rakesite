@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes'
 import { useLocale, useTranslations } from 'next-intl'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useTransition, useEffect, useState } from 'react'
+import { useTransition, useSyncExternalStore } from 'react'
 import {
   Select,
   SelectContent,
@@ -25,9 +25,11 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
   const locale = useLocale()
   const [isPending, startTransition] = useTransition()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => setMounted(true), [])
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
 
   function handleLocale(value: string | null) {
     if (!value) return

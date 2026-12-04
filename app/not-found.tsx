@@ -1,5 +1,6 @@
 import { buttonVariants } from '@/components/ui/button'
 import { getTranslations } from 'next-intl/server'
+import Link from 'next/link'
 
 export default async function NotFound() {
   const t = await getTranslations('NotFound')
@@ -21,9 +22,9 @@ export default async function NotFound() {
           <p className="text-muted-foreground max-w-sm text-sm">{t('description')}</p>
         </div>
 
-        <a href="/" className={buttonVariants()}>
+        <Link href="/" className={buttonVariants()}>
           {t('cta')}
-        </a>
+        </Link>
       </div>
 
       {/* Decorative blobs */}

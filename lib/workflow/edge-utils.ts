@@ -1,6 +1,5 @@
 import { TaskRegistry } from '@/lib/workflow/task/registry'
 import { AppNode } from '@/types/app-node'
-import { TaskType } from '@/types/task'
 import { Connection, Edge, Node } from '@xyflow/react'
 
 export function isValidConnection(

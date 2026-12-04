@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 import { useEffect } from 'react'
 
 export default function Error({
@@ -42,9 +43,9 @@ export default function Error({
 
         <div className="flex items-center gap-3">
           <Button onClick={reset}>{t('cta')}</Button>
-          <a href="/" className={buttonVariants({ variant: 'outline' })}>
+          <Link href="/" className={buttonVariants({ variant: 'outline' })}>
             {t('homeCta')}
-          </a>
+          </Link>
         </div>
       </div>
 
